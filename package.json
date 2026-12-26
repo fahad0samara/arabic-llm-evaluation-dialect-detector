@@ -1,0 +1,16 @@
+{
+  "name": "arabic-llm-evaluation-dialect-detector",
+  "version": "1.0.0",
+  "description": "Arabic dialect detector and LLM output evaluator (heuristic, zero dependencies)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT",
+  "author": "Fahad Samara",
+  "engines": {
+    "node": ">=20"
+  }
+}
