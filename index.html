@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Arabic Dialect Detector &amp; LLM Output Evaluator — Fahad Samara</title>
+  <meta name="description" content="Transparent heuristic tools for Arabic NLP: lexical dialect detection (Levantine, Egyptian, Gulf, Maghrebi, MSA) and LLM output faithfulness checks. No trained model, no API calls — everything runs in your browser." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23065f46'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white'%3E%D8%B9%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">Arabic NLP · Heuristic evaluation tools</p>
+      <h1>Arabic Dialect Detector <span class="amp">&amp;</span> LLM Output Evaluator</h1>
+      <p class="lede">
+        Two transparent, explainable baselines that run entirely in your browser:
+        lexical dialect detection with visible evidence markers, and a
+        faithfulness checker that flags unsupported numbers and entities in
+        LLM outputs. <strong>Heuristic demo — not a trained ML model.</strong>
+      </p>
+      <nav aria-label="Page sections">
+        <a href="#detector">Dialect detector</a>
+        <a href="#evaluator">Output evaluator</a>
+        <a href="#methodology">Methodology &amp; limitations</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="detector" aria-labelledby="detector-heading" class="card">
+      <h2 id="detector-heading">1 · Dialect detector</h2>
+      <p>
+        Paste Arabic text, or load a sample. Scores come from curated marker
+        lexicons; the chips show exactly which words fired.
+      </p>
+
+      <div class="samples" role="group" aria-label="Sample texts">
+        <span class="samples-label" id="samples-label">Samples:</span>
+        <button type="button" class="chip-btn" data-sample="levantine">Levantine · <span lang="ar" dir="rtl">شامي</span></button>
+        <button type="button" class="chip-btn" data-sample="egyptian">Egyptian · <span lang="ar" dir="rtl">مصري</span></button>
+        <button type="button" class="chip-btn" data-sample="gulf">Gulf · <span lang="ar" dir="rtl">خليجي</span></button>
+        <button type="button" class="chip-btn" data-sample="maghrebi">Maghrebi · <span lang="ar" dir="rtl">مغاربي</span></button>
+        <button type="button" class="chip-btn" data-sample="msa">MSA · <span lang="ar" dir="rtl">فصحى</span></button>
+        <button type="button" class="chip-btn" data-sample="mixed">Code-switching</button>
+      </div>
+
+      <label for="dialect-input">Arabic text to analyse</label>
+      <textarea id="dialect-input" dir="auto" lang="ar" rows="4" maxlength="5000"
+        placeholder="اكتب أو الصق نصاً عربياً هنا…"></textarea>
+      <div class="row">
+        <button type="button" id="detect-btn" class="primary">Detect dialect</button>
+        <button type="button" id="clear-dialect-btn">Clear</button>
+        <span id="dialect-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="dialect-result" hidden>
+        <p class="verdict" id="dialect-verdict"></p>
+        <div id="dialect-bars" aria-label="Dialect scores"></div>
+        <dl class="facts">
+          <div><dt>Register</dt><dd id="fact-register">—</dd></div>
+          <div><dt>Confidence</dt><dd id="fact-confidence">—</dd></div>
+          <div><dt>Arabic tokens</dt><dd id="fact-tokens">—</dd></div>
+          <div><dt>Code-switching</dt><dd id="fact-code">—</dd></div>
+        </dl>
+        <h3>Evidence markers found</h3>
+        <div id="evidence"></div>
+      </div>
+    </section>
+
+    <section id="evaluator" aria-labelledby="evaluator-heading" class="card">
+      <h2 id="evaluator-heading">2 · LLM output evaluator</h2>
+      <p>
+        Check a model output (summary, answer, rewrite) against its source.
+        The checker flags numbers and named entities that never appear in the
+        source, key terms the output dropped, and suspicious length ratios.
+      </p>
+      <div class="samples" role="group" aria-label="Evaluator samples">
+        <span class="samples-label">Samples:</span>
+        <button type="button" class="chip-btn" data-eval-sample="faithful">Faithful summary</button>
+        <button type="button" class="chip-btn" data-eval-sample="hallucinated">Hallucinated summary</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="source-input">Source text</label>
+          <textarea id="source-input" dir="auto" rows="7" maxlength="10000"></textarea>
+        </div>
+        <div>
+          <label for="output-input">Model output</label>
+          <textarea id="output-input" dir="auto" rows="7" maxlength="10000"></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="evaluate-btn" class="primary">Evaluate output</button>
+        <span id="eval-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="eval-result" hidden>
+        <div class="score-row">
+          <div class="score-badge" id="eval-score" aria-label="Faithfulness score">–</div>
+          <div>
+            <p class="verdict" id="eval-grade"></p>
+            <ul id="eval-notes" class="notes"></ul>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h3>Unsupported numbers</h3>
+            <div id="unsupported-numbers" class="chip-list"></div>
+            <h3>Unsupported entities</h3>
+            <div id="unsupported-entities" class="chip-list"></div>
+          </div>
+          <div>
+            <h3>Missing key terms</h3>
+            <div id="missing-terms" class="chip-list"></div>
+            <h3>Score breakdown</h3>
+            <table class="breakdown">
+              <caption class="visually-hidden">Point deductions by category</caption>
+              <tbody id="breakdown-body"></tbody>
+            </table>
+            <p class="muted" id="length-ratio"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology" aria-labelledby="methodology-heading" class="card">
+      <h2 id="methodology-heading">Methodology &amp; limitations</h2>
+      <div class="grid-2">
+        <div>
+          <h3>How it works</h3>
+          <ul>
+            <li><strong>Normalisation:</strong> diacritics and tatweel are stripped; hamza/alef forms, teh marbuta and alef maksura are folded, so spelling variants match one lexicon entry.</li>
+            <li><strong>Lexical scoring:</strong> each dialect has a weighted marker lexicon (distinctive words weigh more). Repeated markers count with diminishing returns (√count).</li>
+            <li><strong>Confidence:</strong> the winner's share of total evidence, tempered by evidence volume and distinct-marker count — repeating one word never yields high confidence. Exact ties are reported as ambiguous.</li>
+            <li><strong>Evaluator:</strong> set-membership checks for numbers (Arabic-Indic digits normalised) and entities, key-term coverage, and length ratio, combined into a transparent 0–100 score with itemised deductions.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Limitations — read before trusting</h3>
+          <ul>
+            <li>This is a <strong>heuristic baseline, not a trained classifier</strong>. Real dialect ID needs labelled corpora and models (e.g. fine-tuned Arabic transformers).</li>
+            <li>Short, formal, or pan-Arab text is genuinely ambiguous; neighbouring dialects share vocabulary. Exact ties are reported as ambiguous rather than guessed.</li>
+            <li>Coverage is five varieties only: <strong>Iraqi, Sudanese, Yemeni and Libyan Arabic are not covered</strong> and will be forced into the nearest class or reported as ambiguous. Arabizi (Arabic in Latin letters) is not read — use Arabic script.</li>
+            <li>The evaluator catches <em>surface</em> hallucinations (new numbers/entities). A fluent falsehood reusing source words will pass — pair it with human review or an LLM-as-judge.</li>
+            <li>Entity extraction is regex-based: sentence-initial capitalisation and Arabic names without quotes can be missed or over-flagged.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Built by <strong>Fahad Samara</strong> · Vanilla JS, zero dependencies, no data leaves your browser · MIT licence</p>
+  </footer>
+
+  <noscript><p class="wrap">This demo needs JavaScript: both tools run entirely in your browser, and nothing works without it. The logic is also covered by Node tests (<code>node --test</code>) in the repository.</p></noscript>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
